@@ -2,7 +2,7 @@
 ; Built by scripts/build_windows.ps1 after "flutter build windows --release".
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 #define AppName "Godwit"
 #define AppExe "godwit.exe"

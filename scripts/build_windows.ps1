@@ -1,12 +1,12 @@
 # Builds the Windows desktop app with the bundled Go engine and embedding
 # model, then the installer (dist\Godwit-Setup-<version>.exe).
 #
-# Usage: powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1 [-Version 1.0.0] [-SkipInstaller]
+# Usage: powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1 [-Version 1.0.1] [-SkipInstaller]
 #
 # Requires Go, Flutter with Windows desktop support, and Inno Setup 6.
 
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.0.1",
     [switch]$SkipInstaller
 )
 

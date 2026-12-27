@@ -319,10 +319,10 @@ In Settings, the app can use the engine in two ways:
 ### Building the Windows Installer
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1 -Version 1.0.0
+powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1 -Version 1.0.1
 ```
 
-This requires Go, Flutter with Windows desktop support, and Inno Setup 6. It produces `dist\Godwit-Setup-1.0.0.exe` (about 51 MB), which installs the app, the engine and the embedding model for the current user, without administrator rights. The installer is not code-signed, so Windows SmartScreen will show a warning until it is.
+This requires Go, Flutter with Windows desktop support, and Inno Setup 6. It produces `dist\Godwit-Setup-1.0.1.exe` (about 51 MB), which installs the app, the engine and the embedding model for the current user, without administrator rights. The installer is not code-signed, so Windows SmartScreen will show a warning until it is.
 
 For development, build the engine once with `scripts\build_windows.ps1 -SkipInstaller`, then run `flutter run -d windows` in `app/`. Tests:
 
