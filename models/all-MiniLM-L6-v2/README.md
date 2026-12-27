@@ -28,3 +28,10 @@ go run tools/convert_model/main.go original.safetensors models/all-MiniLM-L6-v2/
 ## Accuracy check
 
 Embeddings from the Go runner were compared with the model's official ONNX export (run with ONNX Runtime and the Hugging Face tokenizer) on 16 test strings, including accented and Chinese text. Token ids matched exactly, and the lowest cosine similarity was 0.9999999 with the original weights and 0.9999995 with these float16 weights.
+
+The token ids were compared on a larger set too: 92,644 product names in many languages from Open Beauty Facts, Open Pet Food Facts and Open Products Facts, and the 15,455 English sentences of the STS benchmark. All of them matched. The letters that lose their accents are listed in [accents.go](../../embedding/accents.go), generated from the Unicode data:
+
+```bash
+curl -L -o UnicodeData.txt https://www.unicode.org/Public/15.0.0/ucd/UnicodeData.txt
+go run tools/accent_table/main.go UnicodeData.txt embedding/accents.go
+```

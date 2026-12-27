@@ -127,18 +127,10 @@ func basicTokenize(text string) []string {
 	return tokens
 }
 
-// accentFold covers precomposed Latin letters that decompose canonically
-// (what NFD + dropping combining marks would produce), without pulling in
-// golang.org/x/text.
-var accentFold = func() map[rune]rune {
-	fold := make(map[rune]rune)
-	for base, variants := range map[rune]string{
-		'a': "àáâãäåāăą", 'c': "çćĉċč", 'd': "ď", 'e': "èéêëēĕėęě",
-		'g': "ĝğġģ", 'h': "ĥ", 'i': "ìíîïĩīĭį", 'j': "ĵ", 'k': "ķ",
-		'l': "ĺļľ", 'n': "ñńņň", 'o': "òóôõöōŏő", 'r': "ŕŗř",
-		's': "śŝşš", 't': "ţť", 'u': "ùúûüũūŭůűų", 'w': "ŵ",
-		'y': "ýÿŷ", 'z': "źżž",
-	} {
+// accentFold maps each letter in accentVariants to its base.
+var accentFold = func() map[rune]string {
+	fold := make(map[rune]string)
+	for base, variants := range accentVariants {
 		for _, v := range variants {
 			fold[v] = base
 		}
@@ -146,18 +138,42 @@ var accentFold = func() map[rune]rune {
 	return fold
 }()
 
+// stripAccents does what NFD and dropping the combining marks would do,
+// without pulling in golang.org/x/text.
 func stripAccents(s string) string {
 	var out strings.Builder
 	for _, r := range s {
 		if unicode.Is(unicode.Mn, r) {
 			continue
 		}
-		if base, ok := accentFold[r]; ok {
-			r = base
+
+		if isHangulSyllable(r) {
+			out.WriteString(splitHangul(r))
+		} else if base, ok := accentFold[r]; ok {
+			out.WriteString(base)
+		} else {
+			out.WriteRune(r)
 		}
-		out.WriteRune(r)
 	}
+
 	return out.String()
+}
+
+func isHangulSyllable(r rune) bool {
+	return r >= 0xAC00 && r <= 0xD7A3
+}
+
+// splitHangul takes a Korean syllable apart into its two or three letters.
+// Unicode orders the syllables by first consonant, vowel and last consonant,
+// with 21 vowels and 28 endings, the first of which is no consonant at all.
+func splitHangul(r rune) string {
+	i := r - 0xAC00
+	letters := []rune{0x1100 + i/(21*28), 0x1161 + i/28%21}
+	if last := i % 28; last > 0 {
+		letters = append(letters, 0x11A7+last)
+	}
+
+	return string(letters)
 }
 
 func isWhitespace(r rune) bool {

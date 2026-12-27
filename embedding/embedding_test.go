@@ -57,9 +57,34 @@ func TestTokenizerMatchesHuggingFace(t *testing.T) {
 		"R+W+D":             {101, 1054, 1009, 1059, 1009, 1040, 102},
 		"Café Crème brûlée": {101, 7668, 13675, 21382, 7987, 9307, 2063, 102},
 		"in_stock":          {101, 1999, 1035, 4518, 102},
+		"Ceapă roșie":       {101, 8292, 22068, 15820, 102},
+		"Tiếng Việt":        {101, 5495, 3070, 19710, 102},
+		"Моё солнышко":      {101, 1191, 14150, 15290, 1196, 14150, 29436, 18947, 29113, 29753, 23925, 14150, 102},
+		"Κρέμα προσώπου":    {101, 1164, 29732, 29723, 29728, 14608, 1170, 29732, 29730, 29733, 29739, 29731, 26789, 102},
+		"أسنان":             {101, 1270, 29824, 15915, 18511, 102},
+		"গোলাপ":             {101, 1355, 29917, 29914, 29909, 29914, 29903, 102},
+		"네이처":               {101, 1456, 30009, 29999, 30019, 30001, 30008, 102},
 	} {
 		if got := m.tok.encode(text, maxTokens); !slices.Equal(got, want) {
 			t.Errorf("encode(%q) = %v, want %v", text, got, want)
+		}
+	}
+}
+
+func TestStripAccents(t *testing.T) {
+	for text, want := range map[string]string{
+		"crème brûlée": "creme brulee",
+		"việt":         "viet",
+		"straße":       "straße",
+		"й":            "\u0438",
+		"ώ":            "\u03c9",
+		"e\u0301":      "e",
+		"나":            "\u1102\u1161",
+		"각":            "\u1100\u1161\u11a8",
+		"힣":            "\u1112\u1175\u11c2",
+	} {
+		if got := stripAccents(text); got != want {
+			t.Errorf("stripAccents(%q) = %+q, want %+q", text, got, want)
 		}
 	}
 }
